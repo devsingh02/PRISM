@@ -1,0 +1,17 @@
+easyocr
+fuzzywuzzy
+emoji
+torch
+torchvision
+transformers
+
+pillow
+opencv-python-headless
+tabulate
+nltk
+einops
+timm
+accelerate
+flask
+python-Levenshtein
+numpy<2
