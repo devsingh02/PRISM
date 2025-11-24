@@ -197,7 +197,7 @@ const SingleAnalysis: React.FC = () => {
               <p className="text-cyan-400/80 animate-pulse mb-4">Running AI classification models...</p>
               <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg px-4 py-2 max-w-xs mx-auto">
                 <p className="text-yellow-200/80 text-xs">
-                  ⚠️ Note: Classification runs on CPU and may take up to 30 seconds.
+                  ⚠️ Note: Classification runs on CPU and may take up to a minute or two.
                 </p>
               </div>
             </div>
