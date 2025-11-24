@@ -19,7 +19,7 @@ const Hero: React.FC = () => {
             v2.0 Prototype
           </div>
 
-          <h1 className="text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-blue-400 mb-2 drop-shadow-2xl">
+          <h1 className="text-8xl font-black tracking-tighter !text-white mb-2 drop-shadow-2xl" style={{ color: '#ffffff', mixBlendMode: 'normal' }}>
             PRISM
           </h1>
           <h2 className="text-3xl font-light text-slate-300 tracking-wide">

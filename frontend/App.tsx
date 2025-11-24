@@ -78,7 +78,7 @@ const App: React.FC = () => {
                 <div className="relative p-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 animate-pulse shadow-[0_0_15px_rgba(34,211,238,0.5)]">
                   {/* Inner Glass Content */}
                   <div className="bg-slate-950/90 backdrop-blur-sm rounded-full px-5 py-2.5 flex items-center gap-2">
-                    <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-white whitespace-nowrap">
+                    <span className="text-xs font-bold !text-white whitespace-nowrap" style={{ color: '#ffffff', mixBlendMode: 'normal' }}>
                       ✨ Don't miss the magic! 🎧
                     </span>
                   </div>

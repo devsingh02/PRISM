@@ -11,6 +11,7 @@ interface SingleAnalysisProps {
 const SingleAnalysis: React.FC = () => {
   const navigate = useNavigate();
   const [image, setImage] = useState<File | null>(null);
+  const [selectedSample, setSelectedSample] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<SingleAnalysisReport | null>(null);
@@ -35,6 +36,7 @@ const SingleAnalysis: React.FC = () => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setImage(file);
+      setSelectedSample(null);
       setPreview(URL.createObjectURL(file));
       setReport(null);
     }
@@ -53,16 +55,19 @@ const SingleAnalysis: React.FC = () => {
     }
   };
 
-  const handleUploadAndAnalyze = async () => {
-    if (!image) return;
-    setLoading(true);
-    try {
-      const filename = await uploadSingle(image);
-      await runClassification(filename);
-    } catch (err) {
-      console.error(err);
-      alert("Upload failed.");
-      setLoading(false);
+  const handleRunAnalysis = async () => {
+    if (image) {
+      setLoading(true);
+      try {
+        const filename = await uploadSingle(image);
+        await runClassification(filename);
+      } catch (err) {
+        console.error(err);
+        alert("Upload failed.");
+        setLoading(false);
+      }
+    } else if (selectedSample) {
+      await runClassification(selectedSample);
     }
   };
 
@@ -75,18 +80,19 @@ const SingleAnalysis: React.FC = () => {
       // Set preview
       setPreview(`/static/samples/${filename}`);
       setImage(null); // Clear file input
-
-      // Run classification on the sample (now in uploads folder)
-      await runClassification(filename);
+      setSelectedSample(filename);
+      setReport(null);
     } catch (err) {
       console.error("Failed to use sample", err);
       alert("Failed to load sample.");
+    } finally {
       setLoading(false);
     }
   };
 
   const reset = () => {
     setImage(null);
+    setSelectedSample(null);
     setPreview(null);
     setReport(null);
   };
@@ -120,6 +126,7 @@ const SingleAnalysis: React.FC = () => {
                   onClick={() => {
                     setPreview(null);
                     setImage(null);
+                    setSelectedSample(null);
                     setReport(null);
                   }}
                   className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
@@ -176,17 +183,35 @@ const SingleAnalysis: React.FC = () => {
         </div>
 
         {/* Right: Report Area */}
-        <div className="flex flex-col">
-          {!report && (
-            <div className="flex-1 flex flex-col items-center justify-center glass-panel rounded-3xl p-12 text-center">
-              <div className="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-4 text-slate-500">
-                <ScanIcon />
+        <div className="flex-1 flex flex-col">
+          {loading && (
+            <div className="flex-1 flex flex-col items-center justify-center glass-panel rounded-3xl p-12 text-center animate-pulse">
+              <div className="relative w-24 h-24 mb-8">
+                <div className="absolute inset-0 border-4 border-cyan-500/30 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-t-cyan-400 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <ScanIcon className="w-8 h-8 text-cyan-400 animate-pulse" />
+                </div>
               </div>
-              <p className="text-slate-400 text-lg">Upload an image or select a sample to generate a compliance report.</p>
+              <h3 className="text-2xl font-bold text-white mb-2">Analyzing Image</h3>
+              <p className="text-cyan-400/80 animate-pulse">Running AI classification models...</p>
+            </div>
+          )}
 
-              {image && !loading && (
+          {!report && !loading && (
+            <div className="flex-1 flex flex-col items-center justify-center glass-panel rounded-3xl p-12 text-center">
+              {!image && !selectedSample && (
+                <>
+                  <div className="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-4 text-slate-500">
+                    <ScanIcon />
+                  </div>
+                  <p className="text-slate-400 text-lg">Upload an image or select a sample to generate a compliance report.</p>
+                </>
+              )}
+
+              {(image || selectedSample) && (
                 <button
-                  onClick={handleUploadAndAnalyze}
+                  onClick={handleRunAnalysis}
                   className="mt-8 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-4 px-12 rounded-xl transition-all hover:shadow-[0_0_30px_rgba(34,211,238,0.4)]"
                 >
                   Run Classification
